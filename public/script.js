@@ -595,3 +595,35 @@ if (steamLoginButton) {
     window.location.href = "/.netlify/functions/steam-login";
   });
 }
+
+async function checkSteamSession() {
+  try {
+    const response = await fetch("/.netlify/functions/steam-session");
+    const data = await response.json();
+
+    if (data.authenticated) {
+      const button = document.getElementById("steamLogin");
+
+      if (button) {
+        button.textContent = data.user.username;
+        button.disabled = true;
+      }
+
+      const balance = document.getElementById("balance");
+
+      if (balance) {
+        balance.textContent = data.user.demo_balance;
+      }
+
+      const playerName = document.getElementById("playerName");
+
+      if (playerName) {
+        playerName.textContent = data.user.username;
+      }
+    }
+  } catch (error) {
+    console.error("Steam session check failed:", error);
+  }
+}
+
+checkSteamSession();
