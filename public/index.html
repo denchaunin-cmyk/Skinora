@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SKINORA — CS2 Cases</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+ 
+<header>
+  <h1>SKINORA<span>.</span></h1>
+
+  <div class="header-right">
+    <div class="balance">
+      💰 <b id="balance">1000</b>
+    </div>
+
+    <button id="steamLogin" class="steam-login">
+      ВОЙТИ ЧЕРЕЗ STEAM
+    </button>
+  </div>
+</header>
+
+  <!-- PLAYER PROFILE -->
+  <section class="profile">
+    <div class="profile-avatar">👤</div>
+
+    
+<div class="profile-info">
+  <h2 id="playerName">PLAYER</h2>
+  <p>Игрок SKINORA</p>
+  <button id="changeName">ИЗМЕНИТЬ НИК</button>
+</div>
+
+
+    <div class="profile-stats">
+      <div>
+        <span id="openedCases">0</span>
+        <small>Кейсов открыто</small>
+      </div>
+
+      <div>
+        <span id="skinsCount">0</span>
+        <small>Скинов получено</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero">
+
+    <p>THE WORLD OF CS2 SKINS</p>
+    <h2>ОТКРЫВАЙ.<br><span>ПОБЕЖДАЙ.</span></h2>
+    <p>Твоя коллекция начинается здесь</p>
+  </section>
+
+  <h2 class="section-title">НАШИ КЕЙСЫ</h2>
+  <div class="cases" id="cases"></div>
+
+  <section class="win">
+    <h2>ТВОЙ ВЫИГРЫШ</h2>
+    <div id="result">Выбери кейс и испытай удачу</div>
+  </section>
+
+  <section class="inventory">
+    <h2>МОЙ ИНВЕНТАРЬ</h2>
+    <div id="inventory">Пока пусто</div>
+  </section>
+</div>
+<div id="caseOpening" class="case-opening hidden">
+  <h2 id="openingTitle">Открытие кейса</h2>
+
+  <img id="openingImage" class="opening-image" src="" alt="Кейс">
+
+  <div class="opening-roulette">
+  <div id="openingRoulette"></div>
+</div>
+
+<div id="winResult"></div>
+
+  <button id="closeOpening">ЗАКРЫТЬ</button>
+</div>
+</body>
+</html>
