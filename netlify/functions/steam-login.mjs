@@ -39,14 +39,6 @@ function makeSession(steamId, secret) {
   return `${payload}.${signature}`;
 }
 
-function safeEqual(a, b) {
-  const first = Buffer.from(a);
-  const second = Buffer.from(b);
-
-  return first.length === second.length &&
-    crypto.timingSafeEqual(first, second);
-}
-
 export default async (request) => {
   try {
     const url = new URL(request.url);
@@ -92,6 +84,7 @@ export default async (request) => {
 
     const required = [
       "openid.ns",
+      "openid.mode",
       "openid.op_endpoint",
       "openid.claimed_id",
       "openid.identity",
@@ -106,9 +99,12 @@ export default async (request) => {
       return response("Missing OpenID parameters", 400);
     }
 
-    if (params.get("openid.ns") !== OPENID_NS ||
-        params.get("openid.op_endpoint") !== STEAM_OPENID ||
-        params.get("openid.return_to") !== CALLBACK) {
+    if (
+      params.get("openid.ns") !== OPENID_NS ||
+      params.get("openid.mode") !== "id_res" ||
+      params.get("openid.op_endpoint") !== STEAM_OPENID ||
+      params.get("openid.return_to") !== CALLBACK
+    ) {
       return response("Invalid OpenID response", 400);
     }
 
@@ -123,22 +119,31 @@ export default async (request) => {
       return response("Invalid Steam identity", 400);
     }
 
-    const signedFields = params.get("openid.signed")
-      .split(",");
+    const signedFields = params.get("openid.signed").split(",");
 
-    if (new Set(signedFields).size !== signedFields.length ||
-        required.some(key => {
-          const field = key.replace("openid.", "");
-          return !signedFields.includes(field);
-        })) {
+    const requiredSigned = [
+      "op_endpoint",
+      "claimed_id",
+      "identity",
+      "return_to",
+      "response_nonce",
+      "assoc_handle"
+    ];
+
+    if (
+      new Set(signedFields).size !== signedFields.length ||
+      requiredSigned.some(field => !signedFields.includes(field))
+    ) {
       return response("Invalid signed fields", 400);
     }
 
     const nonce = params.get("openid.response_nonce");
     const nonceTime = Date.parse(nonce.slice(0, 20));
 
-    if (!Number.isFinite(nonceTime) ||
-        Math.abs(Date.now() - nonceTime) > 5 * 60 * 1000) {
+    if (
+      !Number.isFinite(nonceTime) ||
+      Math.abs(Date.now() - nonceTime) > 5 * 60 * 1000
+    ) {
       return response("Expired OpenID response", 401);
     }
 
@@ -169,6 +174,30 @@ export default async (request) => {
 
     if (!verification.ok || fields.is_valid !== "true") {
       return response("Steam verification failed", 401);
+    }
+
+    // Регистрируем nonce: повторная запись запрещена PRIMARY KEY.
+    const nonceResponse = await fetch(
+      `${supabaseUrl}/rest/v1/SteamNonces`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({ nonce })
+      }
+    );
+
+    if (nonceResponse.status === 409) {
+      return response("Steam response already used", 401);
+    }
+
+    if (!nonceResponse.ok) {
+      console.error("Nonce storage failed:", await nonceResponse.text());
+      return response("Could not register Steam response", 500);
     }
 
     const steamId = match[1];
