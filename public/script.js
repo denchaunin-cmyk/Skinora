@@ -587,3 +587,11 @@ changeNameButton.addEventListener("click", () => {
     playerName.textContent = newName.trim();
   }
 });
+
+const steamLoginButton = document.getElementById("steamLogin");
+
+if (steamLoginButton) {
+  steamLoginButton.addEventListener("click", () => {
+    window.location.href = "/.netlify/functions/steam-login";
+  });
+}
