@@ -1,0 +1,815 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #090a0e;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0 30px;
+  border-bottom: 1px solid #292a32;
+}
+
+header h1 {
+  font-size: 27px;
+  letter-spacing: 2px;
+}
+
+header h1 span {
+  color: #ff303c;
+}
+
+.balance {
+  background: #20212a;
+  padding: 12px 18px;
+  border-radius: 10px;
+  color: #ffd45c;
+}
+
+.hero {
+  margin: 35px 0;
+  padding: 35px 22px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #291014, #11131b 75%);
+  border: 1px solid #57232b;
+}
+
+.hero p:first-child {
+  color: #ff555e;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.hero h2 {
+  font-size: 38px;
+  line-height: 1.2;
+  margin: 20px 0;
+}
+
+.hero h2 span {
+  color: #ff303c;
+}
+
+.hero p:last-child {
+  color: #a5a5ad;
+}
+
+.section-title,
+.inventory h2,
+.win h2 {
+  font-size: 19px;
+  margin: 30px 0 20px;
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.case {
+  background: #171922;
+  border: 1px solid #30313b;
+  border-radius: 14px;
+  padding: 20px 10px;
+  text-align: center;
+}
+
+.case-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.case h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.case p {
+  color: #ffd45c;
+  margin-bottom: 15px;
+}
+
+button {
+  background: #f02f3d;
+  color: white;
+  border: none;
+  padding: 13px;
+  width: 100%;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+.win,
+.inventory {
+  background: #171922;
+  border: 1px solid #30313b;
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 25px;
+}
+
+#result {
+  color: #ffd45c;
+  padding: 15px 0;
+}
+
+#inventory {
+  color: #ccc;
+  line-height: 2;
+}
+
+@media (min-width: 600px) {
+  .cases {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+/* SKINORA — эффекты выигрыша */
+
+@keyframes winGlow {
+  0% {
+    box-shadow: 0 0 5px var(--rarity);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 30px var(--rarity),
+                0 0 60px var(--rarity);
+    transform: scale(1.06);
+  }
+  100% {
+    box-shadow: 0 0 12px var(--rarity);
+    transform: scale(1);
+  }
+}
+
+@keyframes winAppear {
+  0% {
+    opacity: 0;
+    transform: scale(.5) translateY(25px);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.win-result {
+  animation: winAppear .7s ease-out;
+  text-shadow: 0 0 15px #ffd45c;
+  text-align: center;
+}
+
+.roulette-item.winner {
+  animation: winGlow 1.2s infinite;
+  border: 2px solid var(--rarity);
+}
+
+.win-result small {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+}/* SKINORA WIN EFFECT */
+
+.roulette-item.winner {
+  position: relative;
+  z-index: 3;
+  border: 2px solid var(--rarity);
+  animation: winnerGlow 1.5s infinite ease-in-out;
+}
+
+@keyframes winnerGlow {
+  0%, 100% {
+    box-shadow: 0 0 5px var(--rarity);
+    filter: brightness(1);
+  }
+
+  50% {
+    box-shadow:
+      0 0 15px var(--rarity),
+      0 0 30px var(--rarity);
+    filter: brightness(1.4);
+  }
+}/* SKINORA — RARITY GLOW */
+
+.roulette-item.winner {
+  position: relative;
+  z-index: 3;
+  animation: rarityGlow 1.5s infinite ease-in-out;
+}
+
+.roulette-item.winner[data-rarity="UNCOMMON"] {
+  --glow: #8bc34a;
+}
+
+.roulette-item.winner[data-rarity="RARE"] {
+  --glow: #4b91ff;
+}
+
+.roulette-item.winner[data-rarity="EPIC"] {
+  --glow: #b35cff;
+}
+
+.roulette-item.winner[data-rarity="LEGENDARY"] {
+  --glow: #ffb52e;
+}
+
+@keyframes rarityGlow {
+  0%, 100% {
+    box-shadow: 0 0 5px var(--glow);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 20px var(--glow),
+                0 0 40px var(--glow);
+    filter: brightness(1.4);
+  }
+}/* SKINORA — BIG WIN */
+
+.big-win {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: winAppear .6s ease;
+  padding: 20px;
+}
+
+.big-win h2 {
+  color: #ffd45c;
+  font-size: 30px;
+  text-shadow: 0 0 25px #ffb52e;
+}
+
+.big-win img {
+  width: 85%;
+  max-width: 350px;
+  height: 200px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px #ffb52e);
+  animation: bigSkin 2s infinite ease-in-out;
+}
+
+.big-win p {
+  color: white;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.big-win .particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(#ffd45c 2px, transparent 3px),
+    radial-gradient(#ffb52e 2px, transparent 3px);
+  background-size: 70px 90px, 110px 130px;
+  animation: sparkle 3s linear infinite;
+}
+
+.big-win button {
+  margin-top: 25px;
+  padding: 14px 35px;
+  background: #ffb52e;
+  color: #111;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+@keyframes bigSkin {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes sparkle {
+  from { background-position: 0 0, 30px 40px; }
+  to { background-position: 0 180px, 30px 260px; }
+}.sell-button {
+  display: block;
+  margin-top: 10px;
+  padding: 9px 18px;
+  background: #ff303c;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.sell-button:active {
+  transform: scale(.95);
+  background: #c91d28;
+}
+
+.inventory-info {
+  flex: 1;
+  min-width: 0;
+}/* SKINORA CASE SHOP */
+
+.case {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #20232e, #101116);
+  border: 1px solid #343746;
+  border-radius: 16px;
+  padding: 18px;
+  transition: .3s ease;
+  text-align: center;
+}
+
+.case:hover {
+  transform: translateY(-5px);
+  border-color: #ff303c;
+  box-shadow: 0 0 25px #ff303c44;
+}
+
+.case-icon {
+  font-size: 45px;
+  margin-bottom: 10px;
+}
+
+.case .skin-preview {
+  height: 130px;
+  margin: 12px 0;
+}
+
+.case h3 {
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.case p {
+  color: #ffb52e;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.case button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, #ff303c, #b91425);
+  border: none;
+  border-radius: 9px;
+  color: white;
+  font-weight: 800;
+  letter-spacing: 1px;
+  transition: .2s;
+}
+
+.case button:active {
+  transform: scale(.95);
+}/* ЭКРАН ОТКРЫТИЯ КЕЙСА */
+.case-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: radial-gradient(circle at top, #241010, #080808 65%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.case-opening.hidden {
+  display: none;
+}
+
+.case-opening h2 {
+  color: #fff;
+  font-size: 28px;
+  text-transform: uppercase;
+  margin-bottom: 25px;
+}
+
+.case-opening .opening-image {
+  width: 220px;
+  height: 180px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px #ff3030);
+}
+
+.case-opening .opening-roulette {
+  width: 100%;
+  max-width: 700px;
+  height: 150px;
+  margin-top: 30px;
+  border: 2px solid #a92727;
+  border-radius: 12px;
+  background: #111;
+  overflow: hidden;
+}/* Стрелка рулетки */
+.opening-roulette {
+  position: relative;
+}
+
+.opening-roulette::before {
+  content: "";
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 18px solid #ff3030;
+}
+
+.opening-roulette::after {
+  content: "";
+  position: absolute;
+  z-index: 10;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-bottom: 18px solid #ff3030;
+}.opening-roulette .roulette-strip {
+  display: flex;
+  height: 100%;
+  width: max-content;
+}
+
+.opening-roulette .roulette-item {
+  flex: 0 0 120px;
+  height: 130px;
+  margin: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #1b1b1b;
+  border: 1px solid #444;
+  border-radius: 8px;
+  overflow: hidden;
+  color: white;
+}
+
+.opening-roulette .roulette-item img {
+  width: 100px;
+  height: 65px;
+  object-fit: contain;
+}
+
+.opening-roulette .roulette-item span {
+  font-size: 11px;
+  text-align: center;
+}
+
+.opening-roulette .roulette-item b {
+  font-size: 10px;
+  color: var(--rarity);
+}/* Карточка выигрыша */
+.win-card {
+  width: 100%;
+  max-width: 340px;
+  margin: 20px auto;
+  padding: 25px;
+  text-align: center;
+  background: linear-gradient(145deg, #251515, #101010);
+  border: 1px solid #a92727;
+  border-radius: 18px;
+  box-shadow: 0 0 35px rgba(255, 40, 40, 0.2);
+  animation: winAppear 0.5s ease;
+}
+
+.win-card img {
+  width: 220px;
+  height: 150px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 15px #ff3030);
+}
+
+.win-card h2 {
+  color: white;
+  font-size: 22px;
+}
+
+.win-card .rarity {
+  font-weight: bold;
+  margin: 10px;
+}
+
+.win-card .win-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.win-card button {
+  flex: 1;
+  padding: 13px 8px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  background: #a92727;
+  font-weight: bold;
+}
+
+.win-card button:last-child {
+  background: #292929;
+}
+
+@keyframes winAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+#winResult {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+#winResult:empty {
+  display: none;
+}
+
+#winResult .win-card {
+  display: block;
+}
+/* ===== SKINORA HEADER REDESIGN ===== */
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 25px;
+  background: linear-gradient(90deg, #101014, #1b1015);
+  border-bottom: 1px solid rgba(255, 50, 70, 0.25);
+}
+
+header h1 {
+  color: #ff304f;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(255, 40, 70, 0.35);
+}
+
+#balance {
+  color: #ffd166;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ===== HERO SECTION ===== */
+
+.hero {
+  padding: 55px 20px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at center, rgba(180, 20, 45, 0.22), transparent 65%),
+    #101014;
+}
+
+.hero h2 {
+  font-size: clamp(28px, 6vw, 48px);
+  color: white;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.hero p {
+  color: #aaa;
+  font-size: 16px;
+  margin-top: 12px;
+}
+
+/* ===== CASE CARDS REDESIGN ===== */
+
+.case {
+  background: linear-gradient(145deg, #1b1b22, #101014);
+  border: 1px solid #30232a;
+  border-radius: 16px;
+  padding: 22px;
+  transition: 0.3s ease;
+  overflow: hidden;
+}
+
+.case:hover {
+  transform: translateY(-6px);
+  border-color: #ff304f;
+  box-shadow: 0 0 25px rgba(255, 40, 70, 0.18);
+}
+
+.case button {
+  background: linear-gradient(90deg, #ff304f, #c9183b);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 22px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.case button:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 18px rgba(255, 40, 70, 0.4);
+}
+
+.case button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* SKINORA CASE CARDS */
+
+
+article.case {
+  background: linear-gradient(145deg, #29232d, #121116) !important;
+  border: 1px solid rgba(255, 48, 79, 0.35) !important;
+  border-radius: 18px !important;
+  padding: 22px !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  transition: 0.3s ease;
+}
+
+
+article.case:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 25px rgba(255, 48, 79, 0.3);
+}
+
+article.case button {
+  background: linear-gradient(90deg, #ff304f, #b91638) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 12px 20px !important;
+  font-weight: bold;
+}
+
+article.case h3 {
+  color: #ffffff !important;
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+article.case p {
+  color: #ffd166 !important;
+  font-size: 17px !important;
+  font-weight: bold !important;
+  margin-bottom: 18px;
+}
+
+article.case .case-icon {
+  font-size: 65px !important;
+  margin-bottom: 15px;
+  filter: drop-shadow(0 0 12px rgba(255, 48, 79, 0.35));
+}
+
+article.case {
+  position: relative;
+  overflow: hidden;
+}
+
+article.case::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #ff304f, transparent);
+  box-shadow: 0 0 15px #ff304f;
+}
+
+article.case:hover::before {
+  height: 5px;
+  box-shadow: 0 0 25px #ff304f;
+}
+
+
+/* SKINORA CASE TITLES */
+
+article.case h3 {
+  color: #ffffff !important;
+  font-size: 23px !important;
+  font-weight: 900 !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 0 15px rgba(255, 48, 79, 0.5) !important;
+  margin-bottom: 16px !important;
+}
+
+article.case p {
+  color: #ffd166 !important;
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 15px rgba(255, 209, 102, 0.4) !important;
+  margin-bottom: 18px !important;
+}
+
+/* ===== SKINORA PLAYER PROFILE ===== */
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding: 20px;
+  margin: 25px 0;
+  background: linear-gradient(135deg, #24151b, #14141b);
+  border: 1px solid rgba(255, 48, 79, 0.4);
+  border-radius: 16px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.35);
+}
+
+.profile-avatar {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #30202a;
+  border: 2px solid #ff304f;
+  border-radius: 50%;
+  font-size: 32px;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-info h2 {
+  color: white;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.profile-info p {
+  color: #aaa;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.profile-stats {
+  display: flex;
+  gap: 18px;
+  width: 100%;
+  border-top: 1px solid #393039;
+  padding-top: 15px;
+}
+
+.profile-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.profile-stats span {
+  color: #ffd166;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.profile-stats small {
+  color: #aaa;
+  font-size: 11px;
+}
